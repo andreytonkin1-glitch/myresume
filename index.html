@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<title>Curriculum — анализ резюме</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+* { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+html { scroll-behavior:smooth; }
+:root {
+  --green-950:#0a1410; --green-900:#0e1d16; --green-800:#14291f; --green-700:#1c3a2c; --green-600:#28503c;
+  --brass:#c4a35a; --brass-lt:#e6cf95; --brass-dk:#8f7536;
+  --cream:#f3ecdd; --cream-dim:#cabfa6; --glass-line:rgba(230,207,149,0.22);
+}
+body { font-family:'Jost',sans-serif; background:var(--green-950); color:var(--cream); overflow-x:hidden; }
+::selection { background:var(--brass); color:var(--green-950); }
+.serif { font-family:'Cormorant Garamond',serif; }
+#grain::after { content:""; position:fixed; inset:0; z-index:9999; pointer-events:none; opacity:0.04; mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+.glass { background:linear-gradient(135deg,rgba(40,80,60,0.28),rgba(20,41,31,0.14)); backdrop-filter:blur(18px) saturate(140%); -webkit-backdrop-filter:blur(18px) saturate(140%); border:1px solid var(--glass-line); box-shadow:0 8px 40px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.06); }
+.liquid { position:relative; overflow:hidden; cursor:pointer; background:linear-gradient(135deg,rgba(196,163,90,0.16),rgba(196,163,90,0.05)); backdrop-filter:blur(14px) saturate(160%); -webkit-backdrop-filter:blur(14px) saturate(160%); border:1px solid var(--glass-line); color:var(--cream); transition:transform .45s cubic-bezier(.2,.8,.2,1),box-shadow .45s,border-color .45s; box-shadow:0 6px 24px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.08); font-family:'Jost',sans-serif; }
+.liquid:hover { transform:translateY(-2px); border-color:var(--brass); box-shadow:0 14px 44px rgba(0,0,0,0.4),0 0 24px rgba(196,163,90,0.18), inset 0 1px 0 rgba(255,255,255,0.12); }
+.liquid:active { transform:translateY(0) scale(.98); }
+.ripple { position:absolute; border-radius:50%; transform:translate(-50%,-50%) scale(0); background:radial-gradient(circle,rgba(230,207,149,0.55) 0%,rgba(196,163,90,0.18) 60%,transparent 75%); animation:spread .75s ease-out forwards; pointer-events:none; }
+@keyframes spread { to { transform:translate(-50%,-50%) scale(9); opacity:0; } }
+.reveal { opacity:0; transform:translateY(34px); transition:opacity 1s cubic-bezier(.2,.8,.2,1),transform 1s cubic-bezier(.2,.8,.2,1); }
+.reveal.in { opacity:1; transform:none; }
+@keyframes floaty { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-14px)} }
+@keyframes drift { 0%{transform:translate(0,0)} 50%{transform:translate(40px,-30px)} 100%{transform:translate(0,0)} }
+@keyframes shimmer { 0%{background-position:-200% 0} 100%{background-position:200% 0} }
+@keyframes pulseDot { 0%,100%{opacity:.4;transform:scale(.85)} 50%{opacity:1;transform:scale(1.15)} }
+.shimmer-text { background:linear-gradient(90deg,var(--brass-dk),var(--brass-lt),var(--brass-dk)); background-size:200% auto; -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; animation:shimmer 5s linear infinite; }
+::-webkit-scrollbar { width:10px; }
+::-webkit-scrollbar-track { background:var(--green-950); }
+::-webkit-scrollbar-thumb { background:var(--green-600); border-radius:10px; }
+.chat-scroll::-webkit-scrollbar { width:6px; }
+.chat-scroll::-webkit-scrollbar-thumb { background:var(--brass-dk); border-radius:6px; }
+.atmos { position:fixed; inset:0; z-index:-1; overflow:hidden; background:radial-gradient(140% 120% at 50% -10%, #14291f 0%, #0a1410 55%, #060d09 100%); }
+.blob { position:absolute; border-radius:50%; }
+.tag { display:inline-block; padding:7px 18px; border-radius:40px; font-size:12.5px; letter-spacing:.22em; text-transform:uppercase; color:var(--brass-lt); border:1px solid var(--glass-line); background:rgba(196,163,90,0.06); }
+section { padding:90px 6vw; }
+h1.hero { font-size:clamp(40px,8vw,104px); font-weight:600; line-height:1.02; max-width:1100px; letter-spacing:-0.01em; }
+.btn { font-family:'Jost',sans-serif; }
+.sechead { text-align:center; max-width:760px; margin:0 auto 56px; }
+.sechead h2 { font-size:clamp(30px,5vw,58px); font-weight:600; line-height:1.08; letter-spacing:-0.01em; }
+.grid { display:grid; gap:20px; max-width:1180px; margin:0 auto; }
+.card { border-radius:24px; padding:32px 28px; position:relative; overflow:hidden; }
+.card h3 { font-size:24px; font-weight:600; margin-bottom:10px; color:var(--brass-lt); }
+.card p { font-size:15px; line-height:1.65; color:var(--cream-dim); font-weight:300; }
+input, button { font-family:'Jost',sans-serif; }
+@media (max-width:760px){ .hide-mobile{ display:none!important; } section{ padding:70px 5vw; } }
+</style>
+</head>
+<body id="grain">
+<div class="atmos">
+  <div class="blob" style="top:-10%;left:-5%;width:520px;height:520px;background:radial-gradient(circle,rgba(40,80,60,0.55),transparent 70%);filter:blur(40px);animation:drift 22s ease-in-out infinite;"></div>
+  <div class="blob" style="top:40%;right:-8%;width:460px;height:460px;background:radial-gradient(circle,rgba(196,163,90,0.16),transparent 70%);filter:blur(50px);animation:drift 28s ease-in-out infinite reverse;"></div>
+  <div class="blob" style="bottom:-12%;left:30%;width:600px;height:600px;background:radial-gradient(circle,rgba(28,58,44,0.5),transparent 70%);filter:blur(60px);animation:drift 32s ease-in-out infinite;"></div>
+</div>
+
+<!-- NAV -->
+<nav id="nav" style="position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:22px 5vw;transition:all .4s;border-bottom:1px solid transparent;">
+  <div class="serif" style="font-size:26px;font-weight:600;letter-spacing:.02em;"><span style="color:var(--cream)">Curri</span><span class="shimmer-text">culum</span></div>
+  <div class="hide-mobile" style="display:flex;gap:34px;align-items:center;">
+    <a href="#anatomy" class="navlink">Анатомия</a>
+    <a href="#mistakes" class="navlink">Ошибки</a>
+    <a href="#rules" class="navlink">Правила</a>
+    <a href="#analyzer" class="navlink">ИИ-анализ</a>
+  </div>
+  <button class="liquid btn" onclick="goAnalyzer()" style="padding:11px 24px;border-radius:40px;font-size:14px;letter-spacing:.05em;">Проверить резюме</button>
+</nav>
+
+<!-- HERO -->
+<section style="min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding-top:120px;position:relative;">
+  <div class="reveal in" style="margin-bottom:30px;"><span class="tag">Резюме экспертного уровня</span></div>
+  <h1 class="hero serif reveal in">Резюме, которое<br><span class="shimmer-text" style="font-style:italic;">открывает двери</span></h1>
+  <p class="reveal in" style="margin-top:30px;max-width:620px;font-size:clamp(16px,2vw,20px);line-height:1.7;color:var(--cream-dim);font-weight:300;transition-delay:.15s;">Рекрутер тратит на первичный просмотр резюме в среднем 6–8 секунд. За это время ваш документ должен сказать главное. Мы научим — и проверим ваше резюме с помощью ИИ-агента.</p>
+  <div class="reveal in" style="margin-top:46px;display:flex;gap:18px;flex-wrap:wrap;justify-content:center;transition-delay:.3s;">
+    <button class="liquid btn" onclick="goAnalyzer()" style="padding:17px 40px;border-radius:50px;font-size:16px;font-weight:500;letter-spacing:.03em;">Загрузить резюме на анализ</button>
+    <a href="#anatomy" style="text-decoration:none;"><button class="liquid btn" style="padding:17px 36px;border-radius:50px;font-size:16px;background:transparent;">Узнать как</button></a>
+  </div>
+  <div class="reveal in" style="margin-top:80px;display:flex;gap:22px;flex-wrap:wrap;justify-content:center;transition-delay:.45s;">
+    <div class="glass" style="border-radius:22px;padding:24px 30px;min-width:160px;animation:floaty 5s ease-in-out infinite;"><div class="serif shimmer-text" style="font-size:42px;font-weight:600;">6 сек</div><div style="font-size:13.5px;color:var(--cream-dim);margin-top:4px;">первый взгляд рекрутера</div></div>
+    <div class="glass" style="border-radius:22px;padding:24px 30px;min-width:160px;animation:floaty 6s ease-in-out infinite;animation-delay:.4s;"><div class="serif shimmer-text" style="font-size:42px;font-weight:600;">75%</div><div style="font-size:13.5px;color:var(--cream-dim);margin-top:4px;">резюме отсеивает ATS</div></div>
+    <div class="glass" style="border-radius:22px;padding:24px 30px;min-width:160px;animation:floaty 7s ease-in-out infinite;animation-delay:.8s;"><div class="serif shimmer-text" style="font-size:42px;font-weight:600;">2×</div><div style="font-size:13.5px;color:var(--cream-dim);margin-top:4px;">выше отклик с цифрами</div></div>
+  </div>
+</section>
+
+<!-- ANATOMY -->
+<section id="anatomy">
+  <div class="sechead reveal"><div style="margin-bottom:22px;"><span class="tag">Структура</span></div><h2 class="serif">Анатомия идеального резюме</h2><p style="margin-top:18px;font-size:17px;line-height:1.7;color:var(--cream-dim);font-weight:300;">Шесть блоков, выверенных годами найма. Каждый работает на одну цель — за секунды показать, что вы тот, кого ищут.</p></div>
+  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr));" id="anatomy-grid"></div>
+</section>
+
+<!-- FORMULA -->
+<section>
+  <div class="glass reveal" style="max-width:1080px;margin:0 auto;border-radius:32px;padding:clamp(36px,6vw,70px);text-align:center;">
+    <div style="margin-bottom:24px;"><span class="tag">Главный секрет</span></div>
+    <h2 class="serif" style="font-size:clamp(28px,4.5vw,50px);font-weight:600;line-height:1.12;">Не описывайте обязанности.<br><span class="shimmer-text">Показывайте результат.</span></h2>
+    <div style="margin-top:44px;display:flex;gap:16px;flex-wrap:wrap;justify-content:center;">
+      <div style="flex:1 1 220px;padding:26px 22px;border-radius:18px;border:1px solid var(--glass-line);background:rgba(196,163,90,0.05);"><div class="serif" style="font-size:20px;color:var(--brass-lt);margin-bottom:8px;">Глагол действия</div><div style="font-size:14.5px;color:var(--cream-dim);font-weight:300;font-style:italic;">Запустил, сократил, вырос, внедрил</div></div>
+      <div style="flex:1 1 220px;padding:26px 22px;border-radius:18px;border:1px solid var(--glass-line);background:rgba(196,163,90,0.05);"><div class="serif" style="font-size:20px;color:var(--brass-lt);margin-bottom:8px;">+ Что именно</div><div style="font-size:14.5px;color:var(--cream-dim);font-weight:300;font-style:italic;">новый процесс онбординга</div></div>
+      <div style="flex:1 1 220px;padding:26px 22px;border-radius:18px;border:1px solid var(--glass-line);background:rgba(196,163,90,0.05);"><div class="serif" style="font-size:20px;color:var(--brass-lt);margin-bottom:8px;">+ Цифра</div><div style="font-size:14.5px;color:var(--cream-dim);font-weight:300;font-style:italic;">сократив адаптацию на 40%</div></div>
+    </div>
+    <p style="margin-top:36px;font-size:18px;color:var(--cream);font-weight:300;line-height:1.6;"><span style="color:var(--cream-dim)">Было:</span> «Отвечал за найм». → <span style="color:var(--brass-lt)">Стало:</span> «Закрыл 47 вакансий за год, сократив срок найма с 38 до 21 дня».</p>
+  </div>
+</section>
+
+<!-- MISTAKES -->
+<section id="mistakes">
+  <div class="sechead reveal"><div style="margin-bottom:22px;"><span class="tag">Антипаттерны</span></div><h2 class="serif">6 ошибок, которые стоят вам оффера</h2><p style="margin-top:18px;font-size:17px;line-height:1.7;color:var(--cream-dim);font-weight:300;">Каждую из них я вижу в десятках резюме ежедневно. Исправьте их — и вы уже впереди большинства кандидатов.</p></div>
+  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(320px,1fr));" id="mistakes-grid"></div>
+</section>
+
+<!-- RULES -->
+<section id="rules">
+  <div class="sechead reveal"><div style="margin-bottom:22px;"><span class="tag">Правила игры</span></div><h2 class="serif">Что важно знать до отправки</h2><p style="margin-top:18px;font-size:17px;line-height:1.7;color:var(--cream-dim);font-weight:300;">Технические тонкости, которые отличают резюме профессионала от любительского.</p></div>
+  <div style="max-width:980px;margin:0 auto;display:flex;flex-direction:column;gap:18px;" id="rules-list"></div>
+</section>
+
+<!-- PROCESS -->
+<section>
+  <div class="sechead reveal"><div style="margin-bottom:22px;"><span class="tag">Как это работает</span></div><h2 class="serif">Четыре шага до сильного резюме</h2></div>
+  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr));margin-bottom:50px;" id="process-grid"></div>
+  <div class="reveal" style="text-align:center;"><button class="liquid btn" onclick="goAnalyzer()" style="padding:17px 44px;border-radius:50px;font-size:16px;font-weight:500;letter-spacing:.03em;">Запустить ИИ-анализ</button></div>
+</section>
+
+<!-- ANALYZER -->
+<section id="analyzer" style="padding-bottom:120px;">
+  <div class="sechead reveal"><div style="margin-bottom:22px;"><span class="tag">ИИ-агент</span></div><h2 class="serif">Проверьте своё резюме сейчас</h2><p style="margin-top:18px;font-size:17px;line-height:1.7;color:var(--cream-dim);font-weight:300;">Загрузите PDF или DOCX. Агент разберёт его как опытный рекрутер: оценка, сильные и слабые места, навыки для роста, профессии и компании с зарплатами в рублях.</p></div>
+  <div class="reveal" style="max-width:920px;margin:0 auto;">
+    <!-- dropzone -->
+    <div id="dropzone" class="glass" style="border-radius:26px;padding:clamp(34px,6vw,60px);text-align:center;cursor:pointer;border-style:dashed;transition:border-color .3s,transform .3s;">
+      <input id="fileInput" type="file" accept=".pdf,.docx" hidden />
+      <div style="font-size:46px;margin-bottom:16px;opacity:.8;">⌬</div>
+      <div id="dzTitle" class="serif" style="font-size:26px;font-weight:600;color:var(--cream);">Перетащите резюме сюда</div>
+      <div id="dzSub" style="font-size:14.5px;color:var(--cream-dim);margin-top:8px;font-weight:300;">или нажмите, чтобы выбрать файл · PDF, DOCX</div>
+      <div style="margin-top:24px;"><button class="liquid btn" id="pickBtn" style="padding:14px 32px;border-radius:44px;font-size:15px;font-weight:500;">Выбрать файл</button></div>
+    </div>
+    <div id="errorBox"></div>
+    <div id="resultBox" style="display:flex;flex-direction:column;gap:18px;margin-top:8px;"></div>
+    <!-- chat -->
+    <div id="chatBox" class="glass" style="border-radius:22px;padding:26px;margin-top:18px;display:none;">
+      <h4 class="serif" style="font-size:22px;color:var(--brass-lt);margin-bottom:14px;">Спросите агента</h4>
+      <div id="chatScroll" class="chat-scroll" style="max-height:340px;overflow-y:auto;display:none;flex-direction:column;gap:12px;margin-bottom:16px;padding-right:6px;"></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <input id="chatInput" placeholder="Напр.: как переписать мой опыт под senior-позицию?" style="flex:1 1 240px;padding:14px 18px;border-radius:40px;border:1px solid var(--glass-line);background:rgba(10,20,16,0.5);color:var(--cream);font-size:14.5px;outline:none;" />
+        <button class="liquid btn" id="sendBtn" style="padding:14px 28px;border-radius:40px;font-size:15px;font-weight:500;">Спросить</button>
+      </div>
+      <div id="suggests" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;"></div>
+    </div>
+    <div id="resetWrap" style="text-align:center;margin-top:24px;display:none;"><button class="liquid btn" id="resetBtn" style="padding:13px 30px;border-radius:40px;font-size:14.5px;background:transparent;">Проверить другое резюме</button></div>
+    <p style="text-align:center;font-size:13px;color:var(--cream-dim);margin-top:26px;font-weight:300;line-height:1.6;">Резюме отправляется напрямую в Google Gemini только для анализа.</p>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer style="padding:70px 6vw 50px;border-top:1px solid var(--glass-line);text-align:center;">
+  <div class="serif" style="font-size:34px;font-weight:600;margin-bottom:14px;"><span style="color:var(--cream)">Curri</span><span class="shimmer-text">culum</span></div>
+  <p style="color:var(--cream-dim);font-size:15px;font-weight:300;max-width:460px;margin:0 auto 26px;line-height:1.6;">Премиальный подход к карьере. Сильное резюме — это первый шаг к работе мечты.</p>
+  <div style="font-size:13px;color:rgba(202,191,166,0.5);letter-spacing:.05em;">© <span id="year"></span> Curriculum · Telegram Mini App</div>
+</footer>
+
+<style>
+.navlink { color:var(--cream-dim); text-decoration:none; font-size:15px; letter-spacing:.04em; transition:color .3s; }
+.navlink:hover { color:var(--brass-lt); }
+</style>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+<script>
+/* ============================================================
+   НАСТРОЙКА — ВСТАВЬТЕ СВОЙ КЛЮЧ GEMINI ЗДЕСЬ
+   Получить бесплатно: https://aistudio.google.com/app/apikey
+   ============================================================ */
+const GEMINI_API_KEY = "AIzaSyAGW3NzX9d3MsmqNvo9k6N9ZJfGtGSLKMI";
+
+// Модель Gemini (бесплатный тариф).
+const GEMINI_MODEL = "gemini-3.5-flash";
+const GEMINI_URL = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`;
+
+/* ---------- Системный промт для анализа резюме ---------- */
+const SYSTEM_PROMPT = `Ты — старший HR-эксперт и карьерный консультант с 15-летним опытом найма в крупных компаниях. Тебе дают резюме кандидата (файл PDF или текст). Проанализируй его глубоко и профессионально.
+Отвечай СТРОГО в формате JSON без какого-либо текста до или после, без markdown-обёрток. Не используй переносы строк внутри строковых значений и не ставь запятую после последнего элемента. Структура:
+{
+  "score": <число 0-100>,
+  "role": "<основная профессия/роль кандидата по резюме>",
+  "summary": "<2-3 предложения общего вердикта>",
+  "strengths": ["<сильная сторона с пояснением>"],
+  "weaknesses": ["<слабое место с пояснением>"],
+  "fixes": ["<конкретная правка: что переписать и как>"],
+  "skills_to_grow": ["<навык + почему усилит позицию>"],
+  "professions": [{"title":"<профессия>","fit":"<почему подходит, 1 предложение>"}],
+  "companies": [{"name":"<компания, подходящая профилю>","role":"<позиция>","salary":"<ориентир зарплаты в рублях, напр. 180 000 – 250 000 ₽/мес>"}]
+}
+strengths/weaknesses/fixes/skills_to_grow по 3-4 пункта (кратко, 1 предложение), professions 3-4, companies 4-5. Будь конкретным и честным, но лаконичным. Зарплаты ВСЕГДА указывай в рублях (₽) как реалистичные рыночные ориентиры для российского рынка. Если файл не похож на резюме — верни score 0, объясни в summary, остальные массивы пустые.`;
+
+const CHAT_SYSTEM = "Ты — дружелюбный, но честный HR-эксперт и карьерный консультант. Отвечай на русском, конкретно и по существу, обычным текстом без markdown.";
+
+/* ---------- Telegram WebApp init ---------- */
+try { if (window.Telegram && Telegram.WebApp) { Telegram.WebApp.ready(); Telegram.WebApp.expand(); } } catch(e){}
+document.getElementById("year").textContent = new Date().getFullYear();
+
+/* ---------- Наполнение контентных секций ---------- */
+const ANATOMY = [
+  ["01","Заголовок и контакты","Имя, желаемая должность, город, телефон, email и ссылка на портфолио. Конкретная позиция в первой строке."],
+  ["02","Краткое саммари","3–4 строки о том, кто вы как специалист, ключевая экспертиза и главное достижение. Первое, что читает рекрутер."],
+  ["03","Опыт работы","Обратная хронология. Под каждой ролью — результаты с цифрами: «увеличил», «сократил», «запустил»."],
+  ["04","Навыки","Hard skills, релевантные вакансии, сгруппированные по категориям. Без «стрессоустойчивости» — это пишут все."],
+  ["05","Образование","Вуз, специальность, год. Для опытных — коротко, внизу. Курсы и сертификаты — только релевантные и свежие."],
+  ["06","Достижения и проекты","Pet-проекты, публикации, выступления, награды. То, что выделяет вас среди десятков похожих кандидатов."],
+];
+const MISTAKES = [
+  ["Простыня обязанностей","Список из 15 пунктов того, за что вы «отвечали». Рекрутер не дочитает. Оставьте 4–6 главных результатов."],
+  ["Размытые формулировки","«Улучшил эффективность», «работал в команде». Без цифр и контекста это пустые слова."],
+  ["Фото и личные данные","Возраст, семейное положение, фото в полный рост. На многих рынках это лишнее и даже вредит."],
+  ["Один шаблон на всё","Одно резюме на 50 вакансий. Адаптируйте саммари и навыки под позицию — ATS считывает ключевые слова."],
+  ["Креатив ради креатива","Графики «уровня владения», радужные инфографики, нечитаемые шрифты. ATS такое не парсит."],
+  ["Ошибки и опечатки","Орфография = невнимательность к деталям. Прогоните через проверку и дайте прочитать другому."],
+];
+const RULES = [
+  ["ATS-совместимость","Системы отбора сканируют резюме до человека. Простая структура, стандартные заголовки, без таблиц. Сохраняйте в PDF с выделяемым текстом."],
+  ["Одна–две страницы","До 7 лет опыта — одна страница. Больше — максимум две. Каждая строка борется за своё место."],
+  ["Ключевые слова из вакансии","Используйте те же термины, что в описании вакансии. Ищут «Python» — пишите «Python», а не «скриптовые языки»."],
+  ["Свежесть и релевантность","Опыт старше 10–15 лет — кратко или убрать. Резюме — про настоящее и будущее, не про архив."],
+];
+const PROCESS = [
+  ["Загрузка","Прикрепите резюме в PDF или DOCX. PDF уходит в Gemini напрямую."],
+  ["Анализ","ИИ-агент разбирает структуру, формулировки, навыки и соответствие рынку."],
+  ["Разбор","Сильные и слабые стороны, оценка и конкретные правки по пунктам."],
+  ["Карьера","Подходящие профессии, навыки для роста и компании с ориентиром по зарплате."],
+];
+function fillContent(){
+  document.getElementById("anatomy-grid").innerHTML = ANATOMY.map(([n,t,d],i)=>
+    `<div class="glass card reveal" style="transition-delay:${i*0.07}s"><div class="serif" style="font-size:64px;font-weight:700;color:rgba(196,163,90,0.16);line-height:1;position:absolute;top:14px;right:22px;">${n}</div><h3 class="serif">${t}</h3><p>${d}</p></div>`).join("");
+  document.getElementById("mistakes-grid").innerHTML = MISTAKES.map(([t,d],i)=>
+    `<div class="glass reveal" style="border-radius:22px;padding:30px 28px;display:flex;gap:18px;align-items:flex-start;transition-delay:${i*0.06}s"><div style="flex-shrink:0;width:38px;height:38px;border-radius:50%;border:1px solid var(--brass);display:flex;align-items:center;justify-content:center;color:var(--brass-lt);font-size:18px;">✕</div><div><h3 class="serif" style="font-size:22px;font-weight:600;margin-bottom:7px;color:var(--cream);">${t}</h3><p style="font-size:15px;line-height:1.6;color:var(--cream-dim);font-weight:300;">${d}</p></div></div>`).join("");
+  document.getElementById("rules-list").innerHTML = RULES.map(([t,d],i)=>
+    `<div class="glass reveal" style="border-radius:22px;padding:32px 34px;transition-delay:${i*0.07}s;display:flex;gap:26px;align-items:center;flex-wrap:wrap;"><div class="serif shimmer-text" style="font-size:52px;font-weight:700;min-width:56px;">${String(i+1).padStart(2,"0")}</div><div style="flex:1 1 320px;"><h3 class="serif" style="font-size:25px;font-weight:600;margin-bottom:8px;color:var(--brass-lt);">${t}</h3><p style="font-size:15.5px;line-height:1.65;color:var(--cream-dim);font-weight:300;">${d}</p></div></div>`).join("");
+  document.getElementById("process-grid").innerHTML = PROCESS.map(([t,d],i)=>
+    `<div class="reveal" style="position:relative;padding:10px 6px;transition-delay:${i*0.08}s"><div class="serif" style="font-size:18px;color:var(--brass);letter-spacing:.3em;">STEP ${i+1}</div><h3 class="serif" style="font-size:27px;font-weight:600;margin:10px 0;color:var(--cream);">${t}</h3><p style="font-size:15px;line-height:1.6;color:var(--cream-dim);font-weight:300;">${d}</p><div style="margin-top:18px;height:2px;background:linear-gradient(90deg,var(--brass),transparent);"></div></div>`).join("");
+}
+fillContent();
+
+/* ---------- Reveal при скролле ---------- */
+const io = new IntersectionObserver((es)=>es.forEach(e=>{ if(e.isIntersecting) e.target.classList.add("in"); }), {threshold:0.12});
+document.querySelectorAll(".reveal").forEach(el=>io.observe(el));
+
+/* ---------- Nav фон при скролле ---------- */
+window.addEventListener("scroll", ()=>{
+  const n = document.getElementById("nav");
+  if (window.scrollY > 40){ n.style.background="rgba(10,20,16,0.55)"; n.style.backdropFilter="blur(16px)"; n.style.webkitBackdropFilter="blur(16px)"; n.style.borderBottom="1px solid var(--glass-line)"; n.style.padding="12px 5vw"; }
+  else { n.style.background="transparent"; n.style.backdropFilter="none"; n.style.borderBottom="1px solid transparent"; n.style.padding="22px 5vw"; }
+});
+
+/* ---------- Растекание кнопок ---------- */
+document.addEventListener("click", (e)=>{
+  const btn = e.target.closest(".liquid");
+  if (!btn) return;
+  const r = btn.getBoundingClientRect();
+  const span = document.createElement("span");
+  span.className = "ripple";
+  span.style.left = (e.clientX - r.left) + "px";
+  span.style.top = (e.clientY - r.top) + "px";
+  span.style.width = span.style.height = Math.max(r.width, r.height) + "px";
+  btn.appendChild(span);
+  setTimeout(()=>span.remove(), 760);
+});
+
+function goAnalyzer(){ document.getElementById("analyzer").scrollIntoView({behavior:"smooth"}); }
+
+/* ============================================================
+   GEMINI API
+   ============================================================ */
+async function callGemini(parts, systemText){
+  if (!GEMINI_API_KEY || GEMINI_API_KEY.indexOf("ВСТАВЬТЕ") === 0){
+    throw new Error("Не указан GEMINI_API_KEY. Откройте index.html и вставьте свой ключ в переменную GEMINI_API_KEY.");
+  }
+  const body = {
+    contents: parts,
+    generationConfig: { temperature: 0, maxOutputTokens: 4096 }
+  };
+  if (systemText) body.systemInstruction = { parts: [{ text: systemText }] };
+  const res = await fetch(GEMINI_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "x-goog-api-key": GEMINI_API_KEY },
+    body: JSON.stringify(body)
+  });
+  if (!res.ok){
+    let msg = "Сбой запроса к Gemini (" + res.status + ")";
+    try { const er = await res.json(); if (er.error && er.error.message) msg += ": " + er.error.message; } catch(e){}
+    throw new Error(msg);
+  }
+  const data = await res.json();
+  const cand = data.candidates && data.candidates[0];
+  if (!cand || !cand.content || !cand.content.parts) throw new Error("Пустой ответ от Gemini.");
+  return cand.content.parts.map(p=>p.text||"").join("");
+}
+
+/* ---------- Устойчивый парсинг JSON ---------- */
+function parseModelJSON(raw){
+  if (!raw) throw new Error("пустой ответ");
+  let s = raw.replace(/```json|```/gi, "").trim();
+  const first = s.indexOf("{"), last = s.lastIndexOf("}");
+  if (first !== -1 && last !== -1 && last > first) s = s.slice(first, last + 1);
+  const escapeNL = (str)=>{ let out="",inStr=false,prev=""; for(const c of str){ if(inStr){ if(c==='"'&&prev!=="\\") inStr=false; if(c==="\n"||c==="\r"){ out+="\\n"; prev=c; continue; } } else if(c==='"') inStr=true; out+=c; prev=c; } return out; };
+  const repair = (str)=>{
+    let r = escapeNL(str), inStr=false, prev="";
+    for(const c of r){ if(c==='"'&&prev!=="\\") inStr=!inStr; prev=c; }
+    if(inStr) r += '"';
+    r = r.replace(/,\s*$/, "").replace(/:\s*$/, ":null");
+    const st=[]; inStr=false; prev="";
+    for(const c of r){ if(inStr){ if(c==='"'&&prev!=="\\") inStr=false; prev=c; continue; } if(c==='"') inStr=true; else if(c==="{"||c==="[") st.push(c); else if(c==="}"||c==="]") st.pop(); prev=c; }
+    while(st.length){ const o=st.pop(); r += o==="{"?"}":"]"; }
+    return r.replace(/,(\s*[}\]])/g, "$1");
+  };
+  const attempts = [s, s.replace(/,(\s*[}\]])/g,"$1"), escapeNL(s), escapeNL(s).replace(/,(\s*[}\]])/g,"$1"), repair(s)];
+  let lastErr;
+  for(const a of attempts){ try { return JSON.parse(a); } catch(e){ lastErr=e; } }
+  throw lastErr || new Error("не удалось разобрать JSON");
+}
+
+/* ---------- Файл → base64 ---------- */
+function fileToBase64(file){
+  return new Promise((resolve,reject)=>{
+    const r = new FileReader();
+    r.onload = ()=>resolve(r.result.split(",")[1]);
+    r.onerror = reject;
+    r.readAsDataURL(file);
+  });
+}
+
+/* ============================================================
+   СОСТОЯНИЕ И ЛОГИКА АНАЛИЗА
+   ============================================================ */
+let resumeContext = "";   // текст резюме (для чата)
+let chatHistory = [];     // [{role:'user'|'model', parts:[{text}]}]
+let asking = false;
+
+const dz = document.getElementById("dropzone");
+const fileInput = document.getElementById("fileInput");
+const errorBox = document.getElementById("errorBox");
+const resultBox = document.getElementById("resultBox");
+const chatBox = document.getElementById("chatBox");
+const chatScroll = document.getElementById("chatScroll");
+const resetWrap = document.getElementById("resetWrap");
+
+function showError(msg){ errorBox.innerHTML = `<div class="glass" style="border-radius:18px;padding:20px 24px;margin-top:18px;border-color:rgba(217,140,106,0.4);"><p style="color:#e3a98e;font-size:15px;">${msg}</p></div>`; }
+function clearError(){ errorBox.innerHTML = ""; }
+
+function setBusy(stage){
+  dz.style.cursor = "default";
+  const dots = `<div style="display:flex;gap:8px;justify-content:center;margin-bottom:18px;">${[0,1,2].map(i=>`<span style="width:12px;height:12px;border-radius:50%;background:var(--brass);animation:pulseDot 1.1s ease-in-out infinite;animation-delay:${i*0.18}s;"></span>`).join("")}</div>`;
+  dz.innerHTML = `<input id="fileInput" type="file" accept=".pdf,.docx" hidden />${dots}<div class="serif" style="font-size:22px;color:var(--brass-lt);">${stage}</div><div style="font-size:14px;color:var(--cream-dim);margin-top:6px;font-weight:300;">Обычно занимает 10–25 секунд</div>`;
+}
+
+function resetDropzone(name){
+  dz.style.cursor = "pointer";
+  dz.innerHTML = `<input id="fileInput" type="file" accept=".pdf,.docx" hidden />
+    <div style="font-size:46px;margin-bottom:16px;opacity:.8;">⌬</div>
+    <div class="serif" style="font-size:26px;font-weight:600;color:var(--cream);">${name||"Перетащите резюме сюда"}</div>
+    <div style="font-size:14.5px;color:var(--cream-dim);margin-top:8px;font-weight:300;">или нажмите, чтобы выбрать файл · PDF, DOCX</div>
+    <div style="margin-top:24px;"><button class="liquid btn" id="pickBtn" style="padding:14px 32px;border-radius:44px;font-size:15px;font-weight:500;">Выбрать файл</button></div>`;
+  bindDropzone();
+}
+
+function bindDropzone(){
+  const fi = document.getElementById("fileInput");
+  dz.onclick = ()=>{ if (dz.style.cursor!=="default") fi.click(); };
+  fi.onchange = (e)=>handleFile(e.target.files[0]);
+  dz.ondragover = (e)=>{ e.preventDefault(); dz.style.borderColor="var(--brass)"; dz.style.transform="scale(1.01)"; };
+  dz.ondragleave = ()=>{ dz.style.borderColor="var(--glass-line)"; dz.style.transform="none"; };
+  dz.ondrop = (e)=>{ e.preventDefault(); dz.style.borderColor="var(--glass-line)"; dz.style.transform="none"; handleFile(e.dataTransfer.files[0]); };
+}
+bindDropzone();
+
+async function handleFile(file){
+  if (!file) return;
+  clearError(); resultBox.innerHTML=""; chatBox.style.display="none"; resetWrap.style.display="none";
+  chatScroll.innerHTML=""; chatScroll.style.display="none"; chatHistory=[];
+  const ext = file.name.toLowerCase().split(".").pop();
+  try {
+    let userParts;
+    if (ext === "pdf"){
+      setBusy("Читаю ваше резюме…");
+      const b64 = await fileToBase64(file);
+      setBusy("ИИ-агент анализирует…");
+      userParts = [{ inline_data: { mime_type: "application/pdf", data: b64 } }, { text: "Проанализируй это резюме." }];
+      // контекст для чата получим из самого анализа (summary), а пока пометим
+      resumeContext = "(резюме из PDF: " + file.name + ")";
+    } else if (ext === "docx"){
+      setBusy("Читаю ваше резюме…");
+      const buf = await file.arrayBuffer();
+      const out = await window.mammoth.extractRawText({ arrayBuffer: buf });
+      const text = (out.value||"").trim();
+      if (text.length < 40){ showError("Не удалось извлечь текст из DOCX. Возможно, файл пустой или повреждён."); resetDropzone(file.name); return; }
+      resumeContext = text.slice(0, 16000);
+      setBusy("ИИ-агент анализирует…");
+      userParts = [{ text: "Проанализируй это резюме:\n\n" + resumeContext }];
+    } else {
+      showError("Поддерживаются только PDF и DOCX файлы."); resetDropzone(); return;
+    }
+
+    let parsed;
+    try {
+      const raw = await callGemini([{ role:"user", parts: userParts }], SYSTEM_PROMPT);
+      parsed = parseModelJSON(raw);
+    } catch(e1){
+      const raw2 = await callGemini([{ role:"user", parts: userParts.concat([{ text:"Верни ТОЛЬКО валидный JSON одной строкой, без переносов строк внутри значений и без markdown." }]) }], SYSTEM_PROMPT);
+      parsed = parseModelJSON(raw2);
+    }
+    renderResult(parsed);
+    resetDropzone(file.name);
+    // стартовый контекст беседы
+    chatHistory = [{ role:"user", parts:[{ text:"Вот моё резюме: " + resumeContext + "\nКраткий вердикт: " + (parsed.summary||"") }] }, { role:"model", parts:[{ text:"Резюме проанализировано. Готов ответить на вопросы по нему." }] }];
+    chatBox.style.display="block"; resetWrap.style.display="block";
+    renderSuggests();
+  } catch(e){
+    console.error(e);
+    showError("Что-то пошло не так: " + e.message);
+    resetDropzone(file.name);
+  }
+}
+
+/* ---------- Рендер результата ---------- */
+function card(title, icon, inner){
+  return `<div class="glass" style="border-radius:20px;padding:26px;"><h4 class="serif" style="font-size:22px;color:var(--brass-lt);margin-bottom:16px;display:flex;align-items:center;gap:10px;"><span>${icon}</span>${title}</h4>${inner}</div>`;
+}
+function list(items){ return `<div style="display:flex;flex-direction:column;gap:12px;">${items.map(it=>`<div style="display:flex;gap:12px;font-size:15px;line-height:1.55;color:var(--cream);font-weight:300;"><span style="color:var(--brass);flex-shrink:0;">—</span><span>${esc(it)}</span></div>`).join("")}</div>`; }
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+
+function renderResult(d){
+  const color = d.score>=75 ? "#7fcf9e" : d.score>=50 ? "var(--brass-lt)" : "#d98c6a";
+  let html = "";
+  html += `<div class="glass" style="border-radius:20px;padding:28px;">
+    <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;margin-bottom:18px;"><span style="font-size:13px;letter-spacing:.2em;text-transform:uppercase;color:var(--cream-dim);">Оценка резюме</span>${d.role?`<span class="serif" style="font-size:20px;color:var(--brass-lt);">${esc(d.role)}</span>`:""}</div>
+    <div style="display:flex;align-items:center;gap:20px;flex-wrap:wrap;"><div class="serif" style="font-size:64px;font-weight:700;color:${color};">${d.score}<span style="font-size:26px;color:var(--cream-dim);">/100</span></div><div style="flex:1 1 200px;min-width:180px;"><div style="height:12px;border-radius:12px;background:rgba(255,255,255,0.07);overflow:hidden;"><div style="height:100%;width:0;border-radius:12px;background:linear-gradient(90deg,var(--brass-dk),${color});transition:width 1.2s cubic-bezier(.2,.8,.2,1);" class="scorebar" data-w="${d.score}"></div></div></div></div>
+    ${d.summary?`<p style="margin-top:18px;font-size:16px;line-height:1.65;color:var(--cream-dim);font-weight:300;">${esc(d.summary)}</p>`:""}</div>`;
+
+  let cards = "";
+  if (d.strengths&&d.strengths.length) cards += card("Сильные стороны","✦", list(d.strengths));
+  if (d.weaknesses&&d.weaknesses.length) cards += card("Слабые места","⚠", list(d.weaknesses));
+  if (d.fixes&&d.fixes.length) cards += card("Что исправить","✎", list(d.fixes));
+  if (d.skills_to_grow&&d.skills_to_grow.length) cards += card("Навыки для роста","↗", list(d.skills_to_grow));
+  if (cards) html += `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;">${cards}</div>`;
+
+  if (d.professions&&d.professions.length){
+    const inner = `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;">${d.professions.map(p=>`<div style="padding:16px 18px;border-radius:14px;border:1px solid var(--glass-line);background:rgba(196,163,90,0.05);"><div class="serif" style="font-size:18px;color:var(--brass-lt);margin-bottom:4px;">${esc(p.title||"")}</div><div style="font-size:13.5px;color:var(--cream-dim);font-weight:300;line-height:1.5;">${esc(p.fit||"")}</div></div>`).join("")}</div>`;
+    html += card("Подходящие профессии","◈", inner);
+  }
+  if (d.companies&&d.companies.length){
+    const rows = d.companies.map(c=>`<div style="display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:14px 18px;border-radius:14px;border:1px solid var(--glass-line);background:rgba(40,80,60,0.12);"><div><div class="serif" style="font-size:18px;color:var(--cream);">${esc(c.name||"")}</div><div style="font-size:13.5px;color:var(--cream-dim);font-weight:300;">${esc(c.role||"")}</div></div><div class="shimmer-text serif" style="font-size:19px;font-weight:600;align-self:center;">${esc(c.salary||"")}</div></div>`).join("");
+    const inner = `<div style="display:flex;flex-direction:column;gap:10px;">${rows}<p style="font-size:12.5px;color:var(--cream-dim);font-style:italic;margin-top:4px;">* Зарплаты — ориентировочные рыночные оценки на основе профиля, а не данные из живой базы вакансий.</p></div>`;
+    html += card("Компании и зарплатные ориентиры","◆", inner);
+  }
+  resultBox.innerHTML = html;
+  setTimeout(()=>document.querySelectorAll(".scorebar").forEach(b=>b.style.width=b.dataset.w+"%"), 200);
+}
+
+/* ---------- Чат ---------- */
+function bubble(role, text){
+  const me = role==="user";
+  return `<div style="align-self:${me?"flex-end":"flex-start"};max-width:85%;padding:12px 16px;border-radius:16px;font-size:14.5px;line-height:1.55;font-weight:300;white-space:pre-wrap;background:${me?"rgba(196,163,90,0.16)":"rgba(40,80,60,0.2)"};border:1px solid var(--glass-line);color:var(--cream);border-bottom-right-radius:${me?"4px":"16px"};border-bottom-left-radius:${me?"16px":"4px"};">${esc(text)}</div>`;
+}
+function renderSuggests(){
+  const sg = document.getElementById("suggests");
+  const items = ["Как усилить саммари?","Какие цифры добавить?","Под какие вакансии откликаться?"];
+  sg.innerHTML = items.map(s=>`<button class="sug" style="padding:8px 16px;border-radius:30px;border:1px solid var(--glass-line);background:transparent;color:var(--cream-dim);font-size:13px;cursor:pointer;transition:all .3s;">${s}</button>`).join("");
+  sg.querySelectorAll(".sug").forEach(b=>{ b.onclick=()=>{ document.getElementById("chatInput").value=b.textContent; }; b.onmouseenter=()=>{b.style.color="var(--brass-lt)";b.style.borderColor="var(--brass)";}; b.onmouseleave=()=>{b.style.color="var(--cream-dim)";b.style.borderColor="var(--glass-line)";}; });
+}
+function refreshChat(typing){
+  chatScroll.style.display = "flex";
+  let html = chatHistory.filter((m,i)=>i>1).map(m=>bubble(m.role, m.parts[0].text)).join("");
+  if (typing) html += `<div style="align-self:flex-start;padding:12px 16px;border-radius:16px;background:rgba(40,80,60,0.2);border:1px solid var(--glass-line);display:flex;gap:6px;">${[0,1,2].map(i=>`<span style="width:7px;height:7px;border-radius:50%;background:var(--brass-lt);animation:pulseDot 1.1s ease-in-out infinite;animation-delay:${i*0.18}s;"></span>`).join("")}</div>`;
+  chatScroll.innerHTML = html;
+  chatScroll.scrollTop = chatScroll.scrollHeight;
+}
+async function sendChat(){
+  const inp = document.getElementById("chatInput");
+  const q = inp.value.trim();
+  if (!q || asking) return;
+  inp.value = "";
+  document.getElementById("suggests").innerHTML = "";
+  chatHistory.push({ role:"user", parts:[{ text:q }] });
+  asking = true; refreshChat(true);
+  try {
+    const ans = await callGemini(chatHistory, CHAT_SYSTEM);
+    chatHistory.push({ role:"model", parts:[{ text: ans.trim() }] });
+  } catch(e){
+    chatHistory.push({ role:"model", parts:[{ text:"Извините, не удалось ответить: " + e.message }] });
+  } finally { asking = false; refreshChat(false); }
+}
+document.getElementById("sendBtn").onclick = sendChat;
+document.getElementById("chatInput").addEventListener("keydown", (e)=>{ if(e.key==="Enter") sendChat(); });
+document.getElementById("resetBtn").onclick = ()=>{ resultBox.innerHTML=""; chatBox.style.display="none"; resetWrap.style.display="none"; clearError(); chatHistory=[]; resetDropzone(); };
+</script>
+</body>
+</html>
